@@ -1,0 +1,71 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: edu-gateway
+  config:
+    import: optional:nacos:${spring.application.name}.yml
+  cloud:
+    nacos:
+      discovery:
+        server-addr: localhost:8848
+      config:
+        server-addr: localhost:8848
+        file-extension: yml
+    gateway:
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+      routes:
+        # 用户服务
+        - id: edu-user
+          uri: lb://edu-user
+          predicates:
+            - Path=/api/user/**
+        # 直播服务
+        - id: edu-live
+          uri: lb://edu-live
+          predicates:
+            - Path=/api/live/**
+        # 互动服务
+        - id: edu-interactive
+          uri: lb://edu-interactive
+          predicates:
+            - Path=/api/interactive/**
+        # 资源服务
+        - id: edu-resource
+          uri: lb://edu-resource
+          predicates:
+            - Path=/api/resource/**
+        # 数据分析服务
+        - id: edu-analytics
+          uri: lb://edu-analytics
+          predicates:
+            - Path=/api/analytics/**
+        # 通知服务
+        - id: edu-notification
+          uri: lb://edu-notification
+          predicates:
+            - Path=/api/notification/**
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOriginPatterns: "*"
+            allowedMethods: "*"
+            allowedHeaders: "*"
+            allowCredentials: true
+            maxAge: 3600
+    sentinel:
+      transport:
+        dashboard: localhost:8858
+
+  data:
+    redis:
+      host: localhost
+      port: 6379
+
+logging:
+  level:
+    com.edu.gateway: debug
